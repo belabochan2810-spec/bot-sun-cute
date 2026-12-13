@@ -15,16 +15,18 @@ def run_web():
     app.run(host="0.0.0.0", port=port)
 
 intents = discord.Intents.default()
-intents.message_content = True
 bot = commands.Bot(command_prefix="!", intents=intents)
+
+VOICE_CHANNEL_ID = int(os.environ["VOICE_CHANNEL_ID"])
 
 @bot.event
 async def on_ready():
     print(f"Bot da online: {bot.user}")
-
-@bot.command()
-async def ping(ctx):
-    await ctx.send("Pong!")
+    channel = bot.get_channel(VOICE_CHANNEL_ID)
+    if channel and isinstance(channel, discord.VoiceChannel):
+        if not discord.utils.get(bot.voice_clients, guild=channel.guild):
+            await channel.connect()
+            print(f"Da vao room: {channel.name}")
 
 if __name__ == "__main__":
     threading.Thread(target=run_web, daemon=True).start()
